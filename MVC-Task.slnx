@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MVC.BlL/MVC.BlL.csproj" />
+  <Project Path="MVC.DAL/MVC.DAL.csproj" />
+  <Project Path="MVC.PL/MVC.PL.csproj" />
+</Solution>
