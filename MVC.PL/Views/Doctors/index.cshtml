@@ -1,0 +1,64 @@
+@model PaginatedList<Doctor>
+@{
+	ViewData["Title"] = "Doctors";
+}
+
+<div class="d-flex justify-content-between align-items-center mt-3">
+	<h1>Doctors</h1>
+	<a asp-action="Create" class="btn btn-outline-primary">
+		<i class="fa-solid fa-user-doctor"></i> Create Doctor
+	</a>
+</div>
+
+@if (Model.Any())
+{
+	<div class="table-responsive mt-3">
+		<table class="table table-striped table-hover align-middle">
+			<thead>
+				<tr>
+					<th>Name</th>
+					<th>Specialization</th>
+					<th>Phone</th>
+					<th>Status</th>
+					<th>Details</th>
+					<th>Edit</th>
+					<th>Delete</th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var doctor in Model)
+				{
+					<tr>
+						<td>@doctor.Name</td>
+						<td>@doctor.Specialization</td>
+						<td>@doctor.Phone</td>
+						<td>
+							<span class="badge @(doctor.IsActive ? "text-bg-success" : "text-bg-secondary")">
+								@(doctor.IsActive ? "Active" : "Inactive")
+							</span>
+						</td>
+						<partial name="_ButtonsPartial" model="doctor.Id" />
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+
+	<nav aria-label="Doctors pages">
+		<ul class="pagination">
+			<li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+				<a class="page-link" asp-action="Index" asp-route-pageIndex="@(Model.PageIndex - 1)">Previous</a>
+			</li>
+			<li class="page-item disabled">
+				<span class="page-link">Page @Model.PageIndex of @Model.TotalPages</span>
+			</li>
+			<li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+				<a class="page-link" asp-action="Index" asp-route-pageIndex="@(Model.PageIndex + 1)">Next</a>
+			</li>
+		</ul>
+	</nav>
+}
+else
+{
+	<div class="alert alert-warning mt-5">No doctors found.</div>
+}
