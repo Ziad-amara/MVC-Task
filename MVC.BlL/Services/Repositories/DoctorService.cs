@@ -27,6 +27,10 @@ namespace BlL.Services.Repositories
             if (!result.Successeded || result.Data is null)
                 return result;
 
+            var appointments = await _unitOfWork.Appointments.GetAllAsync();
+            if (appointments.Any(appointment => appointment.DoctorId == id))
+                return Result<Doctor>.Failure("Doctor cannot be deleted while appointments exist.");
+
             _unitOfWork.Doctors.Delete(result.Data);
             await _unitOfWork.SaveChangesAsync();
             return result;

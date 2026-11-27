@@ -47,6 +47,58 @@ namespace MVC.PL.Controllers
         public async Task<IActionResult> Details(int? id)
             => await GetDoctorViewAsync(id, nameof(Details));
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(int? id)
+            => await GetDoctorViewAsync(id, nameof(Edit));
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Doctor doctor)
+        {
+            if (id != doctor.Id)
+                return BadRequest();
+
+            if (ModelState.IsValid)
+            {
+                var result = await _doctorService.UpdateAsync(doctor);
+
+                if (!result.Successeded)
+                    ModelState.AddModelError(string.Empty, result.Error!);
+                else
+                    return RedirectToAction(nameof(Index));
+            }
+
+            return View(doctor);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int? id)
+            => await GetDoctorViewAsync(id, nameof(Delete));
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmDelete(int? id)
+        {
+            if (!id.HasValue)
+                return BadRequest();
+
+            var result = await _doctorService.DeleteAsync(id.Value);
+            if (!result.Successeded)
+            {
+                var doctorResult = await _doctorService.GetByIdAsync(id.Value);
+                if (!doctorResult.Successeded || doctorResult.Data is null)
+                    return NotFound();
+
+                ModelState.AddModelError(string.Empty, result.Error!);
+                return View(nameof(Delete), doctorResult.Data);
+            }
+
+            if (result.Data is null)
+                return NotFound();
+
+            return RedirectToAction(nameof(Index));
+        }
+
         private async Task<IActionResult> GetDoctorViewAsync(int? id, string viewName)
         {
             if (!id.HasValue)

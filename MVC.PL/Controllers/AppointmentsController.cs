@@ -56,7 +56,58 @@ namespace MVC.PL.Controllers
         public async Task<IActionResult> Details(int? id)
             => await GetAppointmentViewAsync(id, nameof(Details));
 
-        
+        [HttpGet]
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (!id.HasValue)
+                return BadRequest();
+
+            var result = await _appointmentService.GetByIdAsync(id.Value);
+            if (!result.Successeded || result.Data is null)
+                return NotFound();
+
+            await LoadLookupsAsync(result.Data.PatientId, result.Data.DoctorId);
+            return View(result.Data);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Appointment appointment)
+        {
+            if (id != appointment.Id)
+                return BadRequest();
+
+            if (ModelState.IsValid)
+            {
+                var result = await _appointmentService.UpdateAsync(appointment);
+
+                if (!result.Successeded)
+                    ModelState.AddModelError(string.Empty, result.Error!);
+                else
+                    return RedirectToAction(nameof(Index));
+            }
+
+            await LoadLookupsAsync(appointment.PatientId, appointment.DoctorId);
+            return View(appointment);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int? id)
+            => await GetAppointmentViewAsync(id, nameof(Delete));
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmDelete(int? id)
+        {
+            if (!id.HasValue)
+                return BadRequest();
+
+            var result = await _appointmentService.DeleteAsync(id.Value);
+            if (!result.Successeded || result.Data is null)
+                return NotFound();
+
+            return RedirectToAction(nameof(Index));
+        }
 
 
         private async Task<IActionResult> GetAppointmentViewAsync(int? id, string viewName)

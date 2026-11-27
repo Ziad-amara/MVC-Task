@@ -1,0 +1,33 @@
+@model Doctor
+@{
+	ViewData["Title"] = "Delete Doctor";
+}
+
+<h1 class="text-danger">Delete Doctor</h1>
+
+<form method="post" asp-action="Delete">
+	<input type="hidden" asp-for="Id" />
+	<div asp-validation-summary="All" class="text-danger"></div>
+
+	<div class="form-group mb-3">
+		<label asp-for="Name" class="form-label"></label>
+		<input readonly class="form-control" asp-for="Name" />
+	</div>
+	<div class="form-group mb-3">
+		<label asp-for="Specialization" class="form-label"></label>
+		<input readonly class="form-control" asp-for="Specialization" />
+	</div>
+	<div class="form-group mb-3">
+		<label asp-for="Phone" class="form-label"></label>
+		<input readonly class="form-control" asp-for="Phone" />
+	</div>
+	<div class="form-check mb-3">
+		<input disabled class="form-check-input" asp-for="IsActive" />
+		<label asp-for="IsActive" class="form-check-label"></label>
+	</div>
+
+	<button class="btn btn-danger" type="submit">
+		<i class="fa-solid fa-trash-can"></i> Delete
+	</button>
+	<a class="btn btn-secondary" asp-action="Index">Back</a>
+</form>
