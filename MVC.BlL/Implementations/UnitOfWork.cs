@@ -1,5 +1,5 @@
-using BlL.Interfaces;
-using MVC.BL.Implementations;
+using MVC.BlL.Implementations;
+using MVC.BlL.Interfaces;
 using MVC.DAL.Data;
 
 namespace BlL.Implementations

@@ -1,6 +1,4 @@
-using MVC.BlL.Interfaces;
-
-namespace BlL.Interfaces
+namespace MVC.BlL.Interfaces
 {
     public interface IUnitOfWork
     {
