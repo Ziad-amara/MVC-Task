@@ -1,5 +1,7 @@
 using BlL.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using MVC.PL.Utilities;
+using MVC.PL.ViewModels;
 
 namespace MVC.PL.Controllers
 {
@@ -28,16 +30,38 @@ namespace MVC.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Doctor doctor)
+        public async Task<IActionResult> Create(DoctorViewModel model)
         {
             if (!ModelState.IsValid)
-                return View(doctor);
+                return View(model);
+
+            if (model.Image is not null && !DocumentSettings.IsImage(model.Image))
+            {
+                ModelState.AddModelError(nameof(model.Image), "Only image files are allowed.");
+                return View(model);
+            }
+
+            var imageName = model.Image is null
+                ? DocumentSettings.DefaultImageName
+                : DocumentSettings.UploadFile(model.Image, DocumentSettings.ImageFolderName);
+
+            var doctor = new Doctor
+            {
+                Name = model.Name,
+                Specialization = model.Specialization,
+                Phone = model.Phone,
+                IsActive = model.IsActive,
+                ImageName = imageName
+            };
 
             var result = await _doctorService.CreateAsync(doctor);
             if (!result.Successeded)
             {
                 ModelState.AddModelError(string.Empty, result.Error ?? "Unable to create the doctor.");
-                return View(doctor);
+                if (model.Image is not null)
+                    DocumentSettings.DeleteFile(imageName, DocumentSettings.ImageFolderName);
+
+                return View(model);
             }
 
             return RedirectToAction(nameof(Index));
@@ -49,26 +73,79 @@ namespace MVC.PL.Controllers
 
         [HttpGet]
         public async Task<IActionResult> Edit(int? id)
-            => await GetDoctorViewAsync(id, nameof(Edit));
+        {
+            if (!id.HasValue)
+                return BadRequest();
+
+            var result = await _doctorService.GetByIdAsync(id.Value);
+            if (!result.Successeded || result.Data is null)
+                return NotFound();
+
+            return View(new DoctorViewModel
+            {
+                Id = result.Data.Id,
+                Name = result.Data.Name,
+                Specialization = result.Data.Specialization,
+                Phone = result.Data.Phone,
+                IsActive = result.Data.IsActive,
+                ImageName = result.Data.ImageName
+            });
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Doctor doctor)
+        public async Task<IActionResult> Edit(int id, DoctorViewModel model)
         {
-            if (id != doctor.Id)
+            if (id != model.Id)
                 return BadRequest();
 
-            if (ModelState.IsValid)
-            {
-                var result = await _doctorService.UpdateAsync(doctor);
+            if (!ModelState.IsValid)
+                return View(model);
 
-                if (!result.Successeded)
-                    ModelState.AddModelError(string.Empty, result.Error!);
-                else
-                    return RedirectToAction(nameof(Index));
+            if (model.Image is not null && !DocumentSettings.IsImage(model.Image))
+            {
+                ModelState.AddModelError(nameof(model.Image), "Only image files are allowed.");
+                return View(model);
             }
 
-            return View(doctor);
+            var existingResult = await _doctorService.GetByIdAsync(id);
+            if (!existingResult.Successeded || existingResult.Data is null)
+                return NotFound();
+
+            var existing = existingResult.Data;
+            var oldImageName = existing.ImageName;
+            var imageName = oldImageName ?? DocumentSettings.DefaultImageName;
+            var hasNewImage = model.Image is not null;
+
+            if (hasNewImage)
+                imageName = DocumentSettings.UploadFile(model.Image!, DocumentSettings.ImageFolderName);
+
+            var doctor = new Doctor
+            {
+                Id = existing.Id,
+                Name = model.Name,
+                Specialization = model.Specialization,
+                Phone = model.Phone,
+                IsActive = model.IsActive,
+                ImageName = imageName
+            };
+
+            var result = await _doctorService.UpdateAsync(doctor);
+
+            if (!result.Successeded)
+            {
+                ModelState.AddModelError(string.Empty, result.Error!);
+                if (hasNewImage)
+                    DocumentSettings.DeleteFile(imageName, DocumentSettings.ImageFolderName);
+
+                return View(model);
+            }
+
+            if (hasNewImage && !string.IsNullOrWhiteSpace(oldImageName) &&
+                oldImageName != DocumentSettings.DefaultImageName)
+                DocumentSettings.DeleteFile(oldImageName, DocumentSettings.ImageFolderName);
+
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
@@ -95,6 +172,10 @@ namespace MVC.PL.Controllers
 
             if (result.Data is null)
                 return NotFound();
+
+            if (!string.IsNullOrWhiteSpace(result.Data.ImageName) &&
+                result.Data.ImageName != DocumentSettings.DefaultImageName)
+                DocumentSettings.DeleteFile(result.Data.ImageName, DocumentSettings.ImageFolderName);
 
             return RedirectToAction(nameof(Index));
         }

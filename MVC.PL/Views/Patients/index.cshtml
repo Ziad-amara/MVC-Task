@@ -26,6 +26,10 @@
             @foreach (var patient in Model)
             {
              <tr>
+                        <td>
+                            <img src="~/Files/Images/@(string.IsNullOrWhiteSpace(patient.ImageName) ? "images.png" : patient.ImageName)"
+                                 alt="@patient.Name" width="56" height="56" class="rounded-circle object-fit-cover" />
+                        </td>
                  <td>@patient.Name</td>
                  <td>@patient.Age</td>
                  <td>@patient.Email</td>

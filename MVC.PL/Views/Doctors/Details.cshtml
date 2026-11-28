@@ -5,6 +5,9 @@
 
 <h1>Doctor Details</h1>
 
+<img src="~/Files/Images/@(string.IsNullOrWhiteSpace(Model.ImageName) ? "images.png" : Model.ImageName)"
+	 alt="@Model.Name" width="140" height="140" class="rounded-circle object-fit-cover mb-3" />
+
 <dl class="row">
 	<dt class="col-sm-3">Name</dt>
 	<dd class="col-sm-9">@Model.Name</dd>

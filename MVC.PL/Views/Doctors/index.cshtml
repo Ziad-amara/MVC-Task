@@ -16,6 +16,7 @@
 		<table class="table table-striped table-hover align-middle">
 			<thead>
 				<tr>
+					<th>Photo</th>
 					<th>Name</th>
 					<th>Specialization</th>
 					<th>Phone</th>
@@ -29,6 +30,10 @@
 				@foreach (var doctor in Model)
 				{
 					<tr>
+						<td>
+							<img src="~/Files/Images/@(string.IsNullOrWhiteSpace(doctor.ImageName) ? "images.png" : doctor.ImageName)"
+								 alt="@doctor.Name" width="56" height="56" class="rounded-circle object-fit-cover" />
+						</td>
 						<td>@doctor.Name</td>
 						<td>@doctor.Specialization</td>
 						<td>@doctor.Phone</td>

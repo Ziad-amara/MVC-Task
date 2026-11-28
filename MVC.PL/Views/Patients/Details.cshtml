@@ -5,6 +5,9 @@
 
 <h1>@Model.Name Department Details</h1>
 
+<img src="~/Files/Images/@(string.IsNullOrWhiteSpace(Model.ImageName) ? "images.png" : Model.ImageName)"
+     alt="@Model.Name" width="140" height="140" class="rounded-circle object-fit-cover mb-3" />
+
 <div class="form-group">
     <label asp-for="Name"></label>
     <input readonly class="form-control" asp-for="Name" />

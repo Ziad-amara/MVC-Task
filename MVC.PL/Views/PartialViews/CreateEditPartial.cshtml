@@ -1,0 +1,30 @@
+﻿@model PatientViewModel
+
+<input type="hidden" asp-for="Id" />
+<input type="hidden" asp-for="ImageName" />
+
+<div class="form-group mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input class="form-control" asp-for="Name" />
+    <span class="text-danger" asp-validation-for="Name"></span>
+</div>
+<div class="form-group mb-3">
+    <label asp-for="Image" class="form-label">Profile picture</label>
+    <input class="form-control" asp-for="Image" accept="image/*" />
+    <span class="form-text">Leave empty to use the default picture.</span>
+</div>
+<div class="form-group mb-3">
+    <label asp-for="Age" class="form-label"></label>
+    <input class="form-control" asp-for="Age" />
+    <span class="text-danger" asp-validation-for="Age"></span>
+</div>
+<div class="form-group mb-3">
+    <label asp-for="Email" class="form-label"></label>
+    <input class="form-control" asp-for="Email" />
+    <span class="text-danger" asp-validation-for="Email"></span>
+</div>
+<div class="form-group mb-3">
+    <label asp-for="DateOfBirth" class="form-label"></label>
+    <input class="form-control" asp-for="DateOfBirth" type="date" />
+    <span class="text-danger" asp-validation-for="DateOfBirth"></span>
+</div>
