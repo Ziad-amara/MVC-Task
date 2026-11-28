@@ -21,4 +21,18 @@ public class HomeController : Controller
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult ServerError()
+    {
+        Response.StatusCode = StatusCodes.Status500InternalServerError;
+        return View("~/Views/Shared/ServerError.cshtml");
+    }
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult NotFound()
+    {
+        Response.StatusCode = StatusCodes.Status404NotFound;
+        return View("~/Views/Shared/NotFound.cshtml");
+    }
 }

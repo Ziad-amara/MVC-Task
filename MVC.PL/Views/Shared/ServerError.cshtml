@@ -1,0 +1,13 @@
+@{
+	ViewData["Title"] = "Server Error";
+}
+
+<div class="text-center py-5">
+	<i class="fa-solid fa-triangle-exclamation display-1 text-danger mb-4"></i>
+	<h1 class="display-4 text-danger">Something went wrong</h1>
+	<p class="lead">An unexpected error occurred while processing your request.</p>
+	<p class="text-muted">Please try again later. If the problem continues, contact support.</p>
+	<a class="btn btn-primary mt-3" asp-controller="Home" asp-action="Index">
+		<i class="fa-solid fa-house"></i> Return home
+	</a>
+</div>
